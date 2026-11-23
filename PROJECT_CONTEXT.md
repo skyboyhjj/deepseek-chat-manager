@@ -114,11 +114,24 @@ ZIP 仅 `user.json` + `conversations.json`（无 manifest）。`conversations.js
 
 ## 分支管理
 
-**双轨分支**（具体 cherry-pick 命令见 `docs/上游Bug修复与提PR标准流程.md` §7）：
+**双轨分支**（三条 cherry-pick 命令见下，完整流程见 `docs/上游Bug修复与提PR标准流程.md`）：
 
 - `main`：上游镜像，永久对齐 `deepseek-ai/chat-demo`，零二开代码。**只追踪 upstream，不合并二开。**对齐是手动运行 `scripts/sync-upstream.ps1` 完成、非自动触发——不跑脚本不会自动同步。
 - `custom`：默认分支，承载全部二开改动。设为默认分支是让访客/协作者默认看到二开成品而非上游镜像；`main` 仅作镜像存在、不承载二开。
 - 临时 `fix/<name>`：基于 `main` 建干净分支 + `cherry-pick` 单一修复，用于向上游提 PR。**在 PR 被上游合入、且修复已同步回 `main` 后删除。**
+
+造 `fix/<name>` 干净分支的三条命令：
+
+```bash
+# 1) 基于上游镜像 main 建干净分支
+git checkout -b fix/<issue-name> main
+
+# 2) 只摘取本次修复的 commit
+git cherry-pick <fix-commit>
+
+# 3) 确认分支历史干净（只有 cherry-pick 的修复，父提交是上游版本）
+git log --oneline -3
+```
 
 ## 版本控制约定
 
